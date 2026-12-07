@@ -83,10 +83,19 @@ defaults:
     values:
       permalink: /en/posts/:title/
       lang: en-US
+      image: &en_image
+        path: /assets/img/og-image.png
+        width: 1200
+        height: 630
+        alt: "jjh.log - notes on building, learning, and keeping records"
   - scope:
       path: "en"
     values:
       lang: en-US
+      image: *en_image
+      # 영어 페이지 중 description이 없는 곳(About, Categories, Tags)에 쓰인다
+      description: >-
+        jjh's personal log. Errors I ran into while building, things I learned, and notes from the day.
   - scope:
       path: ""
       type: pages
