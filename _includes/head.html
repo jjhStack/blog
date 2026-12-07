@@ -5,6 +5,28 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2A3A2D">
   {% seo %}
   {% feed_meta %}
+  {%- if page.alt_url %}
+  {%- capture here_abs %}{{ page.url | absolute_url }}{% endcapture %}
+  {%- capture alt_abs %}{{ page.alt_url | absolute_url }}{% endcapture %}
+  {%- if page.lang_code == 'en' %}{% assign en_abs = here_abs %}{% assign ko_abs = alt_abs %}{% else %}{% assign en_abs = alt_abs %}{% assign ko_abs = here_abs %}{% endif %}
+  <link rel="alternate" hreflang="ko" href="{{ ko_abs }}">
+  <link rel="alternate" hreflang="en" href="{{ en_abs }}">
+  <link rel="alternate" hreflang="x-default" href="{{ en_abs }}">
+  <script>
+    // 언어 자동 선택: 직접 고른 언어(KO/EN 버튼)가 있으면 그것, 없으면 브라우저 언어가 한국어일 때만 한국어
+    (function () {
+      var here = '{{ page.lang_code }}';
+      try {
+        var want = localStorage.getItem('lang');
+        if (!want) {
+          if (/bot|crawl|spider|slurp|preview/i.test(navigator.userAgent)) return;
+          want = /^ko\b/i.test(navigator.language || '') ? 'ko' : 'en';
+        }
+        if (want !== here) location.replace('{{ page.alt_url | relative_url }}' + location.search + location.hash);
+      } catch (e) {}
+    })();
+  </script>
+  {%- endif %}
 
   <script>
     (function () {

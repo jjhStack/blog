@@ -3,6 +3,21 @@
 (function () {
   'use strict';
 
+  // 화면 문구 (html lang으로 언어를 고른다)
+  var EN = document.documentElement.lang.indexOf('en') === 0;
+  var T = EN
+    ? { prev: '‹ Prev', next: 'Next ›', prevPage: 'Previous page', nextPage: 'Next page', page: 'Page ', copy: 'Copy', copied: 'Copied' }
+    : { prev: '‹ 이전', next: '다음 ›', prevPage: '이전 페이지', nextPage: '다음 페이지', page: '페이지 ', copy: '복사', copied: '복사됨' };
+
+  // KO/EN 버튼으로 고른 언어를 기억한다 (head의 자동 이동이 이 값을 따른다)
+  var langSwitch = document.getElementById('lang-switch');
+  if (langSwitch) {
+    langSwitch.addEventListener('click', function () {
+      try { localStorage.setItem('lang', langSwitch.getAttribute('data-lang')); } catch (e) {}
+      langSwitch.href += location.search; // ?page= 를 유지
+    });
+  }
+
   // 다크 모드
   var root = document.documentElement;
   var toggle = document.getElementById('theme-toggle');
@@ -106,7 +121,7 @@
       pager.textContent = '';
       pager.hidden = total <= 1;
       if (total <= 1) return;
-      pager.appendChild(pageButton('‹ 이전', page - 1, { cls: 'step', aria: '이전 페이지', disabled: page === 1 }));
+      pager.appendChild(pageButton(T.prev, page - 1, { cls: 'step', aria: T.prevPage, disabled: page === 1 }));
       pageList(total).forEach(function (n) {
         if (n === '…') {
           var gap = document.createElement('span');
@@ -114,10 +129,10 @@
           gap.textContent = '…';
           pager.appendChild(gap);
         } else {
-          pager.appendChild(pageButton(String(n), n, { aria: n + '페이지' }));
+          pager.appendChild(pageButton(String(n), n, { aria: T.page + n }));
         }
       });
-      pager.appendChild(pageButton('다음 ›', page + 1, { cls: 'step', aria: '다음 페이지', disabled: page === total }));
+      pager.appendChild(pageButton(T.next, page + 1, { cls: 'step', aria: T.nextPage, disabled: page === total }));
     }
 
     function render() {
@@ -139,7 +154,7 @@
       document.querySelectorAll('.month').forEach(function (m) {
         m.hidden = !m.querySelector('.entry:not([hidden])');
       });
-      count.textContent = '글 ' + hits.length + '편';
+      count.textContent = count.getAttribute('data-tpl').replace('%n', hits.length);
       empty.hidden = hits.length > 0;
       drawPager(total);
       setUrl();
@@ -178,12 +193,12 @@
     label.textContent = lang;
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = '복사';
+    btn.textContent = T.copy;
     btn.addEventListener('click', function () {
       var text = block.querySelector('pre').innerText;
       var done = function () {
-        btn.textContent = '복사됨';
-        setTimeout(function () { btn.textContent = '복사'; }, 1500);
+        btn.textContent = T.copied;
+        setTimeout(function () { btn.textContent = T.copy; }, 1500);
       };
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
     });

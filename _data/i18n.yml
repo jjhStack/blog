@@ -1,0 +1,74 @@
+# 화면 문구. 레이아웃에서 site.data.i18n[언어 두 글자]로 꺼내 쓴다.
+# base: 그 언어 페이지들의 주소 앞부분 (한국어는 그대로, 영어는 /en)
+
+ko:
+  base: ""
+  name: 한국어
+  skip: 본문으로 건너뛰기
+  nav_label: 주요 메뉴
+  nav_posts: 글
+  nav_categories: 카테고리
+  nav_tags: 태그
+  nav_about: 소개
+  dark: 밤 모드
+  switch: EN
+  switch_label: Read in English
+  portfolio: 포트폴리오
+  hero_title: 개발하다 만난 것들을<br>차곡차곡 적어 둡니다.
+  hero_text: 에러와 해결 과정, 새로 배운 것, 그날그날의 생각까지. 찾는 글이 있다면 아래에 입력해 보세요. 에러 메시지를 통째로 붙여넣어도 괜찮아요.
+  search_placeholder: 찾고 싶은 에러 메시지나 단어
+  search_label: 에러 메시지나 단어로 글 찾기
+  filter_label: 주제로 거르기
+  all: 전체
+  count: "글 %n편"
+  list_label: 글 목록
+  month: "%Y년 %-m월"
+  pager_label: 글 목록 페이지
+  empty: 찾는 글이 없어요. 핵심 단어만 남겨 보거나 <button type="button" id="reset">검색을 초기화</button>해 보세요.
+  back: 글 목록으로
+  date: "%Y년 %-m월 %-d일"
+  read: "읽는 데 %n분"
+  symptom: 이런 에러가 났다면
+  prev: 이전 글
+  next: 다음 글
+  pager_posts: 이전 글과 다음 글
+  toc_label: 이 글의 목차
+  toc: 목차
+  related: 비슷한 글
+  index_label: 목록
+
+en:
+  base: /en
+  name: English
+  skip: Skip to content
+  nav_label: Main menu
+  nav_posts: Posts
+  nav_categories: Categories
+  nav_tags: Tags
+  nav_about: About
+  dark: Dark mode
+  switch: 한국어
+  switch_label: 한국어로 보기
+  portfolio: Portfolio
+  hero_title: Things I ran into while building,<br>written down one by one.
+  hero_text: Errors and how I fixed them, things I learned, and thoughts from the day. Type below to find a post. Pasting a whole error message works too.
+  search_placeholder: an error message or a keyword
+  search_label: Search posts by error message or keyword
+  filter_label: Filter by topic
+  all: All
+  count: "%n posts"
+  list_label: Posts
+  month: "%B %Y"
+  pager_label: Post list pages
+  empty: Nothing found. Try fewer keywords or <button type="button" id="reset">clear the search</button>.
+  back: All posts
+  date: "%B %-d, %Y"
+  read: "%n min read"
+  symptom: If you got this error
+  prev: Previous
+  next: Next
+  pager_posts: Previous and next posts
+  toc_label: Table of contents
+  toc: Contents
+  related: Related posts
+  index_label: list

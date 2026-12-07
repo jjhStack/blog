@@ -1,15 +1,17 @@
+{%- assign t = include.t -%}
 <div class="post-head wrap">
   <div class="crumbs">
-    <a href="{{ '/' | relative_url }}">글 목록으로</a>
+    {%- capture home_url %}{{ t.base }}/{% endcapture %}{%- capture cat_url %}{{ t.base }}/categories/{% endcapture %}
+    <a href="{{ home_url | relative_url }}">{{ t.back }}</a>
     {%- for c in page.categories %}
-    <a href="{{ '/categories/' | relative_url }}#{{ c | slugify }}">{{ c }}</a>
+    <a href="{{ cat_url | relative_url }}#{{ c | slugify }}">{{ c }}</a>
     {%- endfor %}
   </div>
   <h1>{{ page.title }}</h1>
   <div class="meta">
-    <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y년 %-m월 %-d일' }}</time>
+    <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: t.date }}</time>
     {%- assign words = page.content | strip_html | number_of_words: 'cjk' -%}
     {%- assign minutes = words | divided_by: 300 | plus: 1 %}
-    <span>읽는 데 {{ minutes }}분</span>
+    <span>{{ t.read | replace: '%n', minutes }}</span>
   </div>
 </div>

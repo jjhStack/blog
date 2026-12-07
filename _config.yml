@@ -75,6 +75,18 @@ defaults:
       layout: post
       comments: true
       permalink: /posts/:title/
+      lang: ko-KR
+  # 영어판: _posts/en/ 의 글과 en/ 의 페이지. 파일 이름(slug)이 같으면 한국어판과 짝이 된다
+  - scope:
+      path: "_posts/en"
+      type: posts
+    values:
+      permalink: /en/posts/:title/
+      lang: en-US
+  - scope:
+      path: "en"
+    values:
+      lang: en-US
   - scope:
       path: ""
       type: pages

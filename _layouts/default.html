@@ -1,26 +1,38 @@
+{%- assign L = page.lang_code | default: 'ko' -%}
+{%- assign t = site.data.i18n[L] -%}
+{%- capture home_url %}{{ t.base }}/{% endcapture -%}
+{%- if page.alt_url -%}
+  {%- assign switch_url = page.alt_url -%}
+{%- elsif L == 'en' -%}
+  {%- assign switch_url = '/' -%}
+{%- else -%}
+  {%- assign switch_url = '/en/' -%}
+{%- endif -%}
 <!doctype html>
-<html lang="{{ site.lang | default: 'ko-KR' }}">
+<html lang="{{ page.lang | default: site.lang | default: 'ko-KR' }}">
 {% include head.html %}
 <body>
-  <a class="skip" href="#content">본문으로 건너뛰기</a>
+  <a class="skip" href="#content">{{ t.skip }}</a>
 
   <div class="band{% unless page.layout == 'home' %} slim{% endunless %}">
     <header class="site">
       <div class="wrap">
-        <a class="logo" href="{{ '/' | relative_url }}"><img src="{{ site.avatar | relative_url }}" alt="" width="38" height="38"><b>{{ site.title }}</b></a>
-        <nav class="main" aria-label="주요 메뉴">
-          <a href="{{ '/' | relative_url }}" {% if page.url == '/' %}aria-current="page"{% endif %}>글</a>
-          <a href="{{ '/categories/' | relative_url }}" {% if page.url == '/categories/' %}aria-current="page"{% endif %}>카테고리</a>
-          <a href="{{ '/tags/' | relative_url }}" {% if page.url == '/tags/' %}aria-current="page"{% endif %}>태그</a>
-          <a href="{{ '/about/' | relative_url }}" {% if page.url == '/about/' %}aria-current="page"{% endif %}>소개</a>
-          <button type="button" class="mode" id="theme-toggle" aria-pressed="false">밤 모드</button>
+        <a class="logo" href="{{ home_url | relative_url }}"><img src="{{ site.avatar | relative_url }}" alt="" width="38" height="38"><b>{{ site.title }}</b></a>
+        <nav class="main" aria-label="{{ t.nav_label }}">
+          {%- capture u %}{{ t.base }}/categories/{% endcapture %}{%- capture v %}{{ t.base }}/tags/{% endcapture %}{%- capture w %}{{ t.base }}/about/{% endcapture %}
+          <a href="{{ home_url | relative_url }}" {% if page.url == home_url %}aria-current="page"{% endif %}>{{ t.nav_posts }}</a>
+          <a href="{{ u | relative_url }}" {% if page.url == u %}aria-current="page"{% endif %}>{{ t.nav_categories }}</a>
+          <a href="{{ v | relative_url }}" {% if page.url == v %}aria-current="page"{% endif %}>{{ t.nav_tags }}</a>
+          <a href="{{ w | relative_url }}" {% if page.url == w %}aria-current="page"{% endif %}>{{ t.nav_about }}</a>
+          <a class="lang" id="lang-switch" href="{{ switch_url | relative_url }}" hreflang="{% if L == 'en' %}ko{% else %}en{% endif %}" data-lang="{% if L == 'en' %}ko{% else %}en{% endif %}" aria-label="{{ t.switch_label }}">{{ t.switch }}</a>
+          <button type="button" class="mode" id="theme-toggle" aria-pressed="false">{{ t.dark }}</button>
         </nav>
       </div>
     </header>
     {%- if page.layout == 'home' %}
-    {% include home-hero.html %}
+    {% include home-hero.html t=t %}
     {%- elsif page.layout == 'post' %}
-    {% include post-head.html %}
+    {% include post-head.html t=t %}
     {%- elsif page.title %}
     <div class="page-head wrap"><h1>{{ page.title }}</h1></div>
     {%- endif %}
@@ -34,7 +46,7 @@
     <div class="wrap">
       <div>
         <span>© {{ site.time | date: '%Y' }} {{ site.author.name }}</span>
-        <a href="{{ site.author.portfolio }}">포트폴리오</a>
+        <a href="{{ site.author.portfolio }}">{{ t.portfolio }}</a>
         <a href="https://github.com/{{ site.author.github }}">GitHub</a>
         <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
       </div>

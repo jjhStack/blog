@@ -1,13 +1,26 @@
 ---
 layout: default
 ---
+{%- assign L = page.lang_code | default: 'ko' -%}
+{%- assign tr = site.data.i18n[L] -%}
+{%- assign posts = site.posts | where: 'lang_code', L -%}
+{%- capture tags_url %}{{ tr.base }}/tags/{% endcapture -%}
+{%- comment %} 이전/다음 글은 같은 언어 글 안에서만 고른다 (posts는 최신순) {% endcomment -%}
+{%- for p in posts -%}
+  {%- if p.url == page.url -%}
+    {%- assign i_newer = forloop.index0 | minus: 1 -%}
+    {%- assign i_older = forloop.index0 | plus: 1 -%}
+    {%- if i_newer >= 0 %}{% assign newer = posts[i_newer] %}{% endif -%}
+    {%- assign older = posts[i_older] -%}
+  {%- endif -%}
+{%- endfor -%}
 {%- capture stack -%}{% include stack.html post=page %}{%- endcapture -%}
 <div class="post">
   <article>
 
     {%- if page.error %}
     <section class="symptom" aria-labelledby="symptom-label">
-      <div class="k" id="symptom-label">이런 에러가 났다면</div>
+      <div class="k" id="symptom-label">{{ tr.symptom }}</div>
       <p class="msg">{{ page.error | escape }}</p>
     </section>
     {%- endif %}
@@ -19,17 +32,17 @@ layout: default
     {%- if page.tags.size > 0 %}
     <div class="tags">
       {%- for t in page.tags %}
-      <a href="{{ '/tags/' | relative_url }}#{{ t | slugify }}">{{ t }}</a>
+      <a href="{{ tags_url | relative_url }}#{{ t | slugify }}">{{ t }}</a>
       {%- endfor %}
     </div>
     {%- endif %}
 
-    <nav class="pager" aria-label="이전 글과 다음 글">
-      {%- if page.previous %}
-      <a href="{{ page.previous.url | relative_url }}"><small>이전 글</small>{{ page.previous.title }}</a>
+    <nav class="pager" aria-label="{{ tr.pager_posts }}">
+      {%- if older %}
+      <a href="{{ older.url | relative_url }}"><small>{{ tr.prev }}</small>{{ older.title }}</a>
       {%- else %}<span></span>{%- endif %}
-      {%- if page.next %}
-      <a class="next" href="{{ page.next.url | relative_url }}"><small>다음 글</small>{{ page.next.title }}</a>
+      {%- if newer %}
+      <a class="next" href="{{ newer.url | relative_url }}"><small>{{ tr.next }}</small>{{ newer.title }}</a>
       {%- endif %}
     </nav>
 
@@ -38,20 +51,20 @@ layout: default
     {%- endif %}
   </article>
 
-  <aside class="toc" aria-label="이 글의 목차">
+  <aside class="toc" aria-label="{{ tr.toc_label }}">
     <div id="toc" hidden>
-      <h2>목차</h2>
+      <h2>{{ tr.toc }}</h2>
       <ol></ol>
     </div>
     {%- assign related = '' | split: '' -%}
-    {%- for p in site.posts -%}
+    {%- for p in posts -%}
       {%- if p.url != page.url -%}
         {%- capture ps -%}{% include stack.html post=p %}{%- endcapture -%}
         {%- if ps == stack -%}{%- assign related = related | push: p -%}{%- endif -%}
       {%- endif -%}
     {%- endfor -%}
     {%- if related.size > 0 %}
-    <h2>비슷한 글</h2>
+    <h2>{{ tr.related }}</h2>
     <div class="related">
       {%- for p in related limit: 4 %}
       <a href="{{ p.url | relative_url }}">{{ p.title }}</a>

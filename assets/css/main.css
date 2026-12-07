@@ -68,6 +68,8 @@ nav.main { margin-left: auto; display: flex; gap: 4px; align-items: center; flex
 nav.main a { text-decoration: none; color: var(--band-muted); padding: 3px 12px; border-radius: 999px; }
 nav.main a:hover { color: var(--band-ink); }
 nav.main a[aria-current] { color: var(--band-ink); background: color-mix(in srgb, var(--band-ink) 14%, transparent); }
+nav.main a.lang { margin-left: 6px; font-size: 13px; border: 1.5px solid color-mix(in srgb, var(--band-muted) 45%, transparent); }
+nav.main a.lang:hover { border-color: var(--band-ink); }
 .mode {
   font: inherit; font-size: 14px; color: var(--band-ink); background: none; cursor: pointer; margin-left: 6px;
   border: 1.5px solid color-mix(in srgb, var(--band-ink) 35%, transparent); border-radius: 999px; padding: 2px 12px;

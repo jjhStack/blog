@@ -1,25 +1,33 @@
 ---
 layout: default
 ---
+{%- assign L = page.lang_code | default: 'ko' -%}
+{%- assign tr = site.data.i18n[L] -%}
 {%- if page.kind == 'tags' -%}
   {%- assign groups = site.tags | sort -%}
 {%- else -%}
   {%- assign groups = site.categories | sort -%}
 {%- endif -%}
 <article class="page">
-  <nav class="index" aria-label="{{ page.title }} 목록">
+  <nav class="index" aria-label="{{ page.title }} {{ tr.index_label }}">
     {%- for g in groups %}
-    <a href="#{{ g[0] | slugify }}">{{ g[0] }}<small>{{ g[1].size }}</small></a>
+    {%- assign gp = g[1] | where: 'lang_code', L -%}
+    {%- if gp.size > 0 %}
+    <a href="#{{ g[0] | slugify }}">{{ g[0] }}<small>{{ gp.size }}</small></a>
+    {%- endif -%}
     {%- endfor %}
   </nav>
   {%- for g in groups %}
+  {%- assign gp = g[1] | where: 'lang_code', L -%}
+  {%- if gp.size > 0 %}
   <section class="group" id="{{ g[0] | slugify }}">
     <h2>{{ g[0] }}</h2>
     <ul>
-      {%- for post in g[1] %}
+      {%- for post in gp %}
       <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a><span class="dots" aria-hidden="true"></span><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time></li>
       {%- endfor %}
     </ul>
   </section>
+  {%- endif %}
   {%- endfor %}
 </article>

@@ -20,6 +20,11 @@ require "uri"
 module PostRef
   PATTERN = %r{<p>\[\[\s*(.+?)\s*\]\]</p>}
 
+  LABELS = {
+    "ko" => { post: "함께 보면 좋은 글", link: "참고 링크" },
+    "en" => { post: "Related post", link: "Reference" }
+  }.freeze
+
   module_function
 
   def h(s)
@@ -30,12 +35,12 @@ module PostRef
     Array(post.data["categories"]).reject { |c| c.to_s.downcase == "error" }.last.to_s
   end
 
-  def post_card(post, base)
+  def post_card(post, base, lang)
     sub = post.data["error"] || post.data["description"]
     stack = stack_of(post)
     <<~HTML.strip
       <a class="post-ref" href="#{base}#{post.url}">
-        <span class="post-ref-k">함께 보면 좋은 글</span>
+        <span class="post-ref-k">#{LABELS[lang][:post]}</span>
         <span class="post-ref-t">#{stack.empty? ? "" : %(<span class="stack">#{h(stack)}</span>)}<b>#{h(post.data["title"])}</b></span>
         #{sub ? %(<span class="post-ref-d">#{h(sub)}</span>) : ""}
         <time datetime="#{post.date.iso8601}">#{post.date.strftime("%Y.%m.%d")}</time>
@@ -49,14 +54,14 @@ module PostRef
     last ? URI.decode_www_form_component(last).tr("_", " ") : uri.host
   end
 
-  def link_card(url, title)
+  def link_card(url, title, lang)
     uri = URI.parse(url)
     host = uri.host.to_s.delete_prefix("www.")
     title = title.to_s.strip
     title = title_from(uri) if title.empty?
     <<~HTML.strip
       <a class="post-ref is-ext" href="#{h(url)}" target="_blank" rel="noopener">
-        <span class="post-ref-k">참고 링크</span>
+        <span class="post-ref-k">#{LABELS[lang][:link]}</span>
         <span class="post-ref-t"><b>#{h(title)}</b></span>
         <span class="post-ref-host">#{h(host)}</span>
       </a>
@@ -71,7 +76,10 @@ Jekyll::Hooks.register [:posts, :pages], :post_convert, priority: :high do |doc|
 
   site = doc.site
   base = site.config["baseurl"].to_s.chomp("/")
-  by_slug = site.posts.docs.to_h { |p| [p.data["slug"], p] }
+  # 같은 언어 글을 먼저 찾고, 없으면 다른 언어 글로 연결한다
+  lang = doc.data["lang_code"] == "en" ? "en" : "ko"
+  by_slug = {}
+  site.posts.docs.sort_by { |p| p.data["lang_code"] == lang ? 1 : 0 }.each { |p| by_slug[p.data["slug"]] = p }
 
   doc.content = doc.content.gsub(PostRef::PATTERN) do
     whole = Regexp.last_match(0)
@@ -81,9 +89,9 @@ Jekyll::Hooks.register [:posts, :pages], :post_convert, priority: :high do |doc|
     html =
       if inner =~ %r{\Ahttps?://}
         url, title = inner.split(/\s+/, 2)
-        PostRef.link_card(url, title)
+        PostRef.link_card(url, title, lang)
       elsif (post = by_slug[inner])
-        PostRef.post_card(post, base)
+        PostRef.post_card(post, base, lang)
       end
 
     if html
